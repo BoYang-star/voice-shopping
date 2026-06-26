@@ -1,0 +1,11 @@
+from enum import Enum
+from pydantic import BaseModel
+
+
+class Intent(str, Enum):
+    PRODUCT_RECOMMENDATION = "PRODUCT_RECOMMENDATION"
+    CLARIFY_NEEDED = "CLARIFY_NEEDED"
+    PRODUCT_COMPARE = "PRODUCT_COMPARE"
+    CHITCHAT = "CHITCHAT"
+    ORDER_CONFIRM = "ORDER_CONFIRM"
+    OUT_OF_SCOPE = "OUT_OF_SCOPE"

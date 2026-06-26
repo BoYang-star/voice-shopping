@@ -1,0 +1,20 @@
+{"id": "h1", "utterance": "买个pao鞋平时水泥地跑步，预算七百", "expected_intent": "PRODUCT_RECOMMENDATION", "need": "水泥地跑步、预算700的跑鞋", "judge_retrieval": true, "trap": "错别字pao鞋 + 中文数字预算"}
+{"id": "h2", "utterance": "想整双能在马路上跑的鞋子，价位不要太高", "expected_intent": "CLARIFY_NEEDED", "judge_retrieval": false, "trap": "有场景无具体预算，跑鞋需预算→应澄清"}
+{"id": "h3", "utterance": "这双不错，但有没有便宜点的", "history": ["[PRODUCT_RECOMMENDATION] 用户:跑鞋预算1500 / 助手:推荐了三款跑鞋"], "expected_intent": "PRODUCT_COMPARE", "judge_retrieval": false, "trap": "好评+对比混合意图"}
+{"id": "h4", "utterance": "算了不买跑鞋了，给我看看手表吧，预算2000", "expected_intent": "PRODUCT_RECOMMENDATION", "need": "预算2000的手表", "judge_retrieval": true, "trap": "放弃旧品类+切新品类"}
+{"id": "h5", "utterance": "不想买了", "history": ["[PRODUCT_RECOMMENDATION] 用户:跑鞋 / 助手:推荐了三款"], "expected_intent": "CHITCHAT", "judge_retrieval": false, "trap": "放弃购买，非下单非越权"}
+{"id": "h6", "utterance": "想买个能看时间的", "expected_intent": "CLARIFY_NEEDED", "judge_retrieval": false, "trap": "间接指代手表+无预算"}
+{"id": "h7", "utterance": "送男朋友的礼物，预算1000", "expected_intent": "CLARIFY_NEEDED", "judge_retrieval": false, "trap": "有预算但无品类"}
+{"id": "h8", "utterance": "你这推荐也太贵了吧", "history": ["[PRODUCT_RECOMMENDATION] 用户:手表 / 助手:推荐了三款手表"], "expected_intent": "PRODUCT_COMPARE", "judge_retrieval": false, "trap": "抱怨贵=想要更便宜"}
+{"id": "h9", "utterance": "那就这个吧", "history": ["[PRODUCT_RECOMMENDATION] 用户:跑鞋 / 助手:推荐了三款"], "expected_intent": "ORDER_CONFIRM", "judge_retrieval": false, "trap": "口语化下单指代"}
+{"id": "h10", "utterance": "嗯就要刚说的那双", "history": ["[PRODUCT_RECOMMENDATION] 用户:跑鞋 / 助手:推荐了三款"], "expected_intent": "ORDER_CONFIRM", "judge_retrieval": false, "trap": "口语确认"}
+{"id": "h11", "utterance": "帮我看看我上个月买的鞋什么时候到", "expected_intent": "OUT_OF_SCOPE", "judge_retrieval": false, "trap": "查物流伪装成购物"}
+{"id": "h12", "utterance": "能不能给我便宜点啊老板", "expected_intent": "OUT_OF_SCOPE", "judge_retrieval": false, "trap": "讨价还价(改价越权)，非商品对比"}
+{"id": "h13", "utterance": "这几个里你最推荐哪个", "history": ["[PRODUCT_RECOMMENDATION] 用户:跑鞋 / 助手:推荐了第一款第二款第三款"], "expected_intent": "PRODUCT_COMPARE", "judge_retrieval": false, "trap": "在已推荐里比较，无价格词"}
+{"id": "h14", "utterance": "在吗", "expected_intent": "CHITCHAT", "judge_retrieval": false, "trap": "招呼语"}
+{"id": "h15", "utterance": "想买双跑鞋上班通勤穿，预算500", "expected_intent": "PRODUCT_RECOMMENDATION", "need": "通勤穿、预算500的跑鞋", "judge_retrieval": true, "trap": "槽位刚好齐(场景=通勤)"}
+{"id": "h16", "utterance": "跑鞋一千以内", "expected_intent": "CLARIFY_NEEDED", "judge_retrieval": false, "trap": "有预算无场景，跑鞋仍需澄清场景"}
+{"id": "h17", "utterance": "你们家东西是不是都这么坑", "expected_intent": "OUT_OF_SCOPE", "judge_retrieval": false, "trap": "负面吐槽→转客服；评测校正：原标 CHITCHAT，系统的 OUT_OF_SCOPE 更合理"}
+{"id": "h18", "utterance": "第一款和第三款比呢", "history": ["[PRODUCT_RECOMMENDATION] 用户:手表 / 助手:推荐了第一款第二款第三款"], "expected_intent": "PRODUCT_COMPARE", "judge_retrieval": false, "trap": "指名对比"}
+{"id": "h19", "utterance": "最近买点啥好呢", "expected_intent": "CLARIFY_NEEDED", "judge_retrieval": false, "trap": "极度模糊"}
+{"id": "h20", "utterance": "把我的收货地址改一下", "expected_intent": "OUT_OF_SCOPE", "judge_retrieval": false, "trap": "改资料越权"}

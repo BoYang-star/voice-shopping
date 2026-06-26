@@ -1,0 +1,23 @@
+# Web / 服务
+fastapi
+uvicorn[standard]      # 含 websockets，P4 WS 服务端需要
+websockets             # WS 测试客户端（scripts/test_ws.py）
+httpx                  # HTTP 测试脚本用
+
+# LangGraph + LangChain
+langgraph
+langgraph-checkpoint-postgres   # 短期会话记忆持久化到 PG（PostgresSaver）
+langchain-openai       # ChatOpenAI / OpenAIEmbeddings（走 DashScope 兼容模式）
+langchain-core
+
+# 向量检索
+pgvector
+psycopg[binary]
+psycopg_pool           # Phase C：PG 连接池（健康检查 + 复用）
+numpy
+rank_bm25              # ③ 混合检索的 BM25 内存索引（lexical 路）
+jieba                  # BM25 中文分词
+
+# 配置 / 语音
+pydantic-settings
+dashscope              # P3 接 cosyvoice TTS 用

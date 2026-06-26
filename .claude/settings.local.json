@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/Lenovo/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/72ebd86b-e428-4548-8b69-76104c6c34e4/ec8e274b-c951-4886-b3d1-374dfaca9f08/skills/docx/**)",
+      "Bash(extract-text \"C:\\\\Users\\\\Lenovo\\\\Desktop\\\\简历润色.docx\")",
+      "Bash(pandoc \"C:\\\\Users\\\\Lenovo\\\\Desktop\\\\简历润色.docx\" -o /tmp/resume_guide.md)",
+      "Bash(python scripts/office/unpack.py \"C:\\\\Users\\\\Lenovo\\\\Desktop\\\\简历润色.docx\" /tmp/resume_unpacked/)",
+      "Bash(python -c \"import re,sys; t=open\\('/tmp/resume_unpacked/word/document.xml',encoding='utf-8'\\).read\\(\\); import html; texts=re.findall\\(r'<w:t[^>]*>\\(.*?\\)</w:t>', t, re.S\\); print\\('\\\\n'.join\\(html.unescape\\(x\\) for x in texts\\)\\)\")",
+      "Read(//tmp/**)",
+      "Read(//tmp/resume_unpacked/**)",
+      "Read(//e/tmp/**)",
+      "Bash(cp /tmp/resume_unpacked/word/document.xml \"E:/work/voice-shopping-py/_resume_doc.xml\" && echo OK && wc -c \"E:/work/voice-shopping-py/_resume_doc.xml\")",
+      "Read(//e/Java/jc-ai-master/**)",
+      "Bash(find . -name pom.xml -not -path '*/target/*')",
+      "Bash(python scripts/office/unpack.py \"C:\\\\Users\\\\Lenovo\\\\Desktop\\\\work\\\\简历 - 副本1.docx\" /tmp/resume2/)",
+      "Bash(cp /tmp/resume2/word/document.xml \"E:/work/voice-shopping-py/_resume2.xml\")",
+      "Bash(python -c ' *)",
+      "Bash(xargs wc -l)",
+      "Bash(python -m py_compile app/main.py app/voice/stream.py app/db/pool.py app/retrieval/vector_search.py app/retrieval/bm25.py app/tools/catalog.py app/agents/recommend_agent.py app/order_service.py app/nodes/order.py app/auth/scope.py app/auth/identity.py app/graph/state.py scripts/test_isolation.py)"
+    ]
+  }
+}

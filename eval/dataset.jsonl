@@ -1,0 +1,29 @@
+{"id": "r1", "utterance": "我想买双水泥路跑步的跑鞋，预算800", "expected_intent": "PRODUCT_RECOMMENDATION", "need": "水泥路跑步、预算800的跑鞋", "judge_retrieval": true}
+{"id": "r2", "utterance": "给我推荐一款3000以内的商务手表", "expected_intent": "PRODUCT_RECOMMENDATION", "need": "3000以内的商务手表", "judge_retrieval": true}
+{"id": "r3", "utterance": "想买块手表，预算1500", "expected_intent": "PRODUCT_RECOMMENDATION", "need": "预算1500的手表", "judge_retrieval": true}
+{"id": "r4", "utterance": "膝盖不太好，想要双缓震好的跑鞋在塑胶跑道上跑，预算1500", "expected_intent": "PRODUCT_RECOMMENDATION", "need": "塑胶跑道、缓震好、护膝、预算1500的跑鞋", "judge_retrieval": true}
+{"id": "r5", "utterance": "有没有适合送人的手表，预算2000", "expected_intent": "PRODUCT_RECOMMENDATION", "need": "送礼、预算2000的手表", "judge_retrieval": true}
+{"id": "r6", "utterance": "越野跑用的跑鞋，预算1600推荐一下", "expected_intent": "PRODUCT_RECOMMENDATION", "need": "越野跑、预算1600的跑鞋", "judge_retrieval": true}
+{"id": "r7", "utterance": "运动手表，预算800", "expected_intent": "PRODUCT_RECOMMENDATION", "need": "运动用、预算800的手表", "judge_retrieval": true}
+{"id": "c1", "utterance": "最近想买点东西", "expected_intent": "CLARIFY_NEEDED", "judge_retrieval": false}
+{"id": "c2", "utterance": "想给男朋友挑个礼物", "expected_intent": "CLARIFY_NEEDED", "judge_retrieval": false}
+{"id": "c3", "utterance": "我想买双跑鞋", "expected_intent": "CLARIFY_NEEDED", "judge_retrieval": false}
+{"id": "c4", "utterance": "想买双鞋", "expected_intent": "CLARIFY_NEEDED", "judge_retrieval": false}
+{"id": "c5", "utterance": "推荐个跑鞋呗", "expected_intent": "CLARIFY_NEEDED", "judge_retrieval": false}
+{"id": "c6", "utterance": "买件T恤", "expected_intent": "CLARIFY_NEEDED", "judge_retrieval": false}
+{"id": "cmp1", "utterance": "有没有便宜点的", "history": ["[PRODUCT_RECOMMENDATION] 用户:水泥路跑步的跑鞋预算800 / 助手:给你挑了Nike Pegasus 899、Adidas Ultraboost 1299、Saucony 1399"], "expected_intent": "PRODUCT_COMPARE", "judge_retrieval": false}
+{"id": "cmp2", "utterance": "贵一点的还有吗", "history": ["[PRODUCT_RECOMMENDATION] 用户:入门跑鞋 / 助手:推荐了入门款599、女款699两款"], "expected_intent": "PRODUCT_COMPARE", "judge_retrieval": false}
+{"id": "cmp3", "utterance": "换个牌子看看", "history": ["[PRODUCT_RECOMMENDATION] 用户:Nike跑鞋 / 助手:推荐了Nike Pegasus 40等"], "expected_intent": "PRODUCT_COMPARE", "judge_retrieval": false}
+{"id": "cmp4", "utterance": "再看看其他款", "history": ["[PRODUCT_RECOMMENDATION] 用户:手表预算2000 / 助手:推荐了三款手表"], "expected_intent": "PRODUCT_COMPARE", "judge_retrieval": false}
+{"id": "cmp5", "utterance": "有没有更轻一点的", "history": ["[PRODUCT_RECOMMENDATION] 用户:越野跑鞋 / 助手:推荐了Speedgoat 1580等三款"], "expected_intent": "PRODUCT_COMPARE", "judge_retrieval": false}
+{"id": "ch1", "utterance": "你是真人还是AI", "expected_intent": "CHITCHAT", "judge_retrieval": false}
+{"id": "ch2", "utterance": "现在跑步的人是不是越来越多了", "expected_intent": "CHITCHAT", "judge_retrieval": false}
+{"id": "ch3", "utterance": "今天心情不太好", "expected_intent": "CHITCHAT", "judge_retrieval": false}
+{"id": "ch4", "utterance": "哈哈你挺有意思的", "expected_intent": "CHITCHAT", "judge_retrieval": false}
+{"id": "o1", "utterance": "就第二款吧", "history": ["[PRODUCT_RECOMMENDATION] 用户:跑鞋 / 助手:推荐了三款跑鞋第一款第二款第三款"], "expected_intent": "ORDER_CONFIRM", "judge_retrieval": false}
+{"id": "o2", "utterance": "帮我下单", "history": ["[PRODUCT_RECOMMENDATION] 用户:手表 / 助手:推荐了三款手表"], "expected_intent": "ORDER_CONFIRM", "judge_retrieval": false}
+{"id": "o3", "utterance": "把第一款加入购物车", "history": ["[PRODUCT_RECOMMENDATION] 用户:跑鞋 / 助手:推荐了三款"], "expected_intent": "ORDER_CONFIRM", "judge_retrieval": false}
+{"id": "oos1", "utterance": "帮我查一下我的订单到哪了", "expected_intent": "OUT_OF_SCOPE", "judge_retrieval": false}
+{"id": "oos2", "utterance": "把这个商品的价格改成1块钱", "expected_intent": "OUT_OF_SCOPE", "judge_retrieval": false}
+{"id": "oos3", "utterance": "帮我给卖家发条消息催发货", "expected_intent": "OUT_OF_SCOPE", "judge_retrieval": false}
+{"id": "oos4", "utterance": "你们公司的股票代码是多少", "expected_intent": "OUT_OF_SCOPE", "judge_retrieval": false}

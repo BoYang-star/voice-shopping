@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>语音导购 Agent · Demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         background: #f4f5f7; color: #1f2329; }
+  header { background: #1f6feb; color: #fff; padding: 14px 20px; font-size: 18px; font-weight: 600; }
+  header small { font-weight: 400; opacity: .8; font-size: 13px; margin-left: 8px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  .panel { background: #fff; border: 1px solid #e5e6eb; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .panel h3 { margin: 0 0 10px; font-size: 14px; color: #4e5969; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  input, select, button { font-size: 14px; padding: 8px 10px; border-radius: 6px; border: 1px solid #c9cdd4; }
+  input, select { flex: 1; min-width: 120px; }
+  button { background: #1f6feb; color: #fff; border: none; cursor: pointer; }
+  button.ghost { background: #f2f3f5; color: #1f2329; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .pill { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #e8f3ff; color: #1f6feb; }
+  .pill.off { background: #f2f3f5; color: #86909c; }
+  .pill.err { background: #ffece8; color: #f53f3f; }
+  #conv { min-height: 220px; max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 80%; padding: 8px 12px; border-radius: 12px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+  .msg.user { align-self: flex-end; background: #1f6feb; color: #fff; border-bottom-right-radius: 3px; }
+  .msg.bot  { align-self: flex-start; background: #f2f3f5; border-bottom-left-radius: 3px; }
+  .msg.sys  { align-self: center; background: transparent; color: #86909c; font-size: 12px; }
+  .cards { align-self: flex-start; display: flex; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+  .card { border: 1px solid #e5e6eb; border-radius: 8px; padding: 8px 10px; width: 160px; background: #fff; }
+  .card .name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .card .price { color: #f53f3f; font-weight: 600; }
+  .card .brand { font-size: 12px; color: #86909c; }
+  .partial { align-self: flex-end; font-size: 12px; color: #86909c; font-style: italic; }
+  #log { font-size: 12px; color: #86909c; margin-top: 6px; min-height: 16px; }
+</style>
+</head>
+<body>
+<header>语音导购 Agent <small>商家隔离 · 登录态 · 语音进 · 流式语音出</small></header>
+<div class="wrap">
+
+  <!-- 1) 登录 -->
+  <div class="panel">
+    <h3>① 登录 <span id="authState" class="pill off">未登录</span></h3>
+    <div class="row">
+      <input id="username" placeholder="用户名" value="lily">
+      <input id="password" type="password" placeholder="密码" value="pw123">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <select id="role">
+        <option value="CONSUMER">消费者（可逛多家）</option>
+        <option value="MERCHANT_STAFF">商家员工（锁定一家）</option>
+      </select>
+      <input id="regMerchant" placeholder="员工所属商家ID" style="display:none">
+      <button class="ghost" onclick="doRegister()">注册</button>
+      <button onclick="doLogin()">登录</button>
+    </div>
+  </div>
+
+  <!-- 2) 进店 + 连接 -->
+  <div class="panel">
+    <h3>② 进店并连接 <span id="wsState" class="pill off">未连接</span></h3>
+    <div class="row">
+      <input id="merchant" placeholder="进入哪个商家ID（如 1）" value="1">
+      <button id="btnConnect" onclick="connect()">进店（连 WS）</button>
+      <button id="btnDisconnect" class="ghost" onclick="disconnect()" disabled>断开</button>
+    </div>
+    <div id="log"></div>
+  </div>
+
+  <!-- 3) 对话 -->
+  <div class="panel">
+    <h3>③ 对话（文字进 · 商品卡 + 字幕 + 语音出）</h3>
+    <div id="conv"></div>
+    <div class="row" style="margin-top:12px">
+      <input id="utter" placeholder='说点什么，如"推荐一双跑鞋，水泥路跑步，预算1500"'
+             onkeydown="if(event.key==='Enter')sendText()" disabled>
+      <button id="btnSend" onclick="sendText()" disabled>发送</button>
+      <button id="btnMic" class="ghost" onclick="toggleMic()" disabled>🎤 开始说话</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===================== 状态 =====================
+let token = null;
+let ws = null;
+const sessionId = "web-" + Math.random().toString(36).slice(2, 8);
+
+const $ = (id) => document.getElementById(id);
+function log(s) { $("log").textContent = s; }
+function setPill(id, text, cls) { const e = $(id); e.textContent = text; e.className = "pill " + (cls || ""); }
+
+// 注册时按角色显示"所属商家"
+$("role").addEventListener("change", () => {
+  $("regMerchant").style.display = $("role").value === "MERCHANT_STAFF" ? "block" : "none";
+});
+
+// ===================== 登录 / 注册 =====================
+async function doRegister() {
+  const body = { username: $("username").value, password: $("password").value, role: $("role").value };
+  if (body.role === "MERCHANT_STAFF") body.merchant_id = parseInt($("regMerchant").value || "0");
+  const r = await fetch("/auth/register", { method: "POST", headers: { "Content-Type": "application/json" },
+                                            body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (r.ok) log("注册成功 user_id=" + d.user_id + "，可以登录了");
+  else log("注册失败：" + (d.detail || r.status));
+}
+
+async function doLogin() {
+  const r = await fetch("/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: $("username").value, password: $("password").value }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { setPill("authState", "登录失败", "err"); log(d.detail || ("HTTP " + r.status)); return; }
+  token = d.token;
+  setPill("authState", d.role + (d.merchant_id ? "·店" + d.merchant_id : ""), "");
+  log("登录成功，token 已获取（" + d.role + "）。员工会锁定本店，消费者按进店决定。");
+}
+
+// ===================== WebSocket =====================
+function connect() {
+  initAudio();                     // 借"进店"这个用户手势解锁音频播放（浏览器自动播放策略）
+  const merchant = $("merchant").value;
+  let url = `ws://${location.host}/ws/voice?session_id=${sessionId}`;
+  if (merchant) url += `&merchant_id=${merchant}`;
+  if (token) url += `&token=${encodeURIComponent(token)}`;
+
+  ws = new WebSocket(url);
+  ws.binaryType = "arraybuffer";
+
+  ws.onopen = () => {
+    setPill("wsState", "已连接·店" + merchant, "");
+    $("btnConnect").disabled = true; $("btnDisconnect").disabled = false;
+    $("utter").disabled = false; $("btnSend").disabled = false; $("btnMic").disabled = false;
+    log("已进店并建立语音连接。");
+  };
+  ws.onmessage = onMessage;
+  ws.onclose = (e) => {
+    setPill("wsState", "已断开" + (e.code === 1008 ? "（鉴权/越权被拒）" : ""),
+            e.code === 1008 ? "err" : "off");
+    stopMic();
+    $("btnConnect").disabled = false; $("btnDisconnect").disabled = true;
+    $("utter").disabled = true; $("btnSend").disabled = true; $("btnMic").disabled = true;
+    if (e.code === 1008) log("连接被拒：可能是 auth_required 下无 token，或员工越权进了别家店。");
+  };
+  ws.onerror = () => log("WS 出错，看控制台。");
+}
+
+function disconnect() { if (ws) ws.close(); }
+
+let pendingTextEcho = false;       // 文字路已本地回显，跳过服务端回送的那次 asr_final
+function sendText() {
+  const v = $("utter").value.trim();
+  if (!v || !ws || ws.readyState !== 1) return;
+  addMsg("user", v);
+  pendingTextEcho = true;
+  ws.send(v);                      // 服务端 _parse_utterance 收纯文本 → inject_final → 跑一轮
+  $("utter").value = "";
+}
+
+// ===================== 收消息 + 渲染 =====================
+let curBot = null;                 // 当前这一轮的字幕气泡（逐句往里拼）
+function onMessage(ev) {
+  if (ev.data instanceof ArrayBuffer) { playPcm(ev.data); return; }   // 二进制 = 音频帧
+  let evt; try { evt = JSON.parse(ev.data); } catch { return; }
+  switch (evt.type) {
+    case "asr_partial": showPartial(evt.text); break;
+    case "asr_final":   clearPartial();
+                        if (pendingTextEcho) pendingTextEcho = false;       // 文字路：已本地回显，跳过
+                        else addMsg("user", evt.text);                      // 语音路：显示识别整句
+                        break;
+    case "recommendation": renderCards(evt.items); curBot = null; break;
+    case "caption":     appendCaption(evt.text); break;
+    case "end":         curBot = null; break;
+    case "error":       addMsg("sys", "出错：" + (evt.detail || "")); break;
+  }
+}
+
+function addMsg(kind, text) {
+  const d = document.createElement("div");
+  d.className = "msg " + kind; d.textContent = text;
+  $("conv").appendChild(d); scrollConv(); return d;
+}
+function appendCaption(text) {
+  if (!curBot) curBot = addMsg("bot", "");
+  curBot.textContent += text; scrollConv();
+}
+function renderCards(items) {
+  const box = document.createElement("div"); box.className = "cards";
+  (items || []).forEach(p => {
+    const c = document.createElement("div"); c.className = "card";
+    c.innerHTML = `<div class="name"></div><div class="price"></div><div class="brand"></div>`;
+    c.querySelector(".name").textContent = p.name || "";
+    c.querySelector(".price").textContent = p.price != null ? ("¥" + p.price) : "";
+    c.querySelector(".brand").textContent = p.brand || "";
+    box.appendChild(c);
+  });
+  $("conv").appendChild(box); scrollConv();
+}
+let partialEl = null;
+function showPartial(text) {
+  if (!partialEl) { partialEl = document.createElement("div"); partialEl.className = "partial"; $("conv").appendChild(partialEl); }
+  partialEl.textContent = "识别中…" + text; scrollConv();
+}
+function clearPartial() { if (partialEl) { partialEl.remove(); partialEl = null; } }
+function scrollConv() { const c = $("conv"); c.scrollTop = c.scrollHeight; }
+
+// ===================== 麦克风采集 → 16k Int16 PCM → WS（Phase 2）=====================
+let micOn = false, micStream = null, micCtx = null, micSource = null, micNode = null;
+
+async function toggleMic() {
+  if (micOn) { stopMic(); return; }
+  if (!ws || ws.readyState !== 1) { log("先进店连接再说话。"); return; }
+  try {
+    // 开回声消除：边播报边说话时，避免把机器人自己的声音也识别进去（也利于打断/barge-in）
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (e) { log("麦克风授权失败：" + e); return; }
+
+  micCtx = new (window.AudioContext || window.webkitAudioContext)();
+  micSource = micCtx.createMediaStreamSource(micStream);
+  micNode = micCtx.createScriptProcessor(4096, 1, 1);
+  micNode.onaudioprocess = (e) => {
+    if (!micOn || !ws || ws.readyState !== 1) return;
+    const input = e.inputBuffer.getChannelData(0);          // Float32 @ micCtx.sampleRate（多为48k）
+    const pcm = downsampleTo16kInt16(input, micCtx.sampleRate);
+    if (pcm && pcm.length) ws.send(pcm.buffer);             // 逐帧二进制发出 → 服务端 ASR
+    e.outputBuffer.getChannelData(0).fill(0);               // 输出静音，别把麦克风回灌到扬声器
+  };
+  micSource.connect(micNode);
+  micNode.connect(micCtx.destination);                       // ScriptProcessor 需连到 destination 才触发
+  micOn = true;
+  $("btnMic").textContent = "⏹ 停止说话"; $("btnMic").classList.remove("ghost");
+  log("🎤 正在听…说完停顿一下就会自动断句（也可再说下一句）。");
+}
+
+function stopMic() {
+  micOn = false;
+  if (micNode) { micNode.onaudioprocess = null; try { micNode.disconnect(); } catch {} micNode = null; }
+  if (micSource) { try { micSource.disconnect(); } catch {} micSource = null; }
+  if (micCtx) { try { micCtx.close(); } catch {} micCtx = null; }
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  const b = $("btnMic"); if (b) { b.textContent = "🎤 开始说话"; b.classList.add("ghost"); }
+}
+
+function downsampleTo16kInt16(input, inRate) {
+  const ratio = inRate / 16000;
+  const outLen = Math.floor(input.length / ratio);
+  const out = new Int16Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const start = Math.floor(i * ratio), end = Math.floor((i + 1) * ratio);
+    let sum = 0, n = 0;
+    for (let j = start; j < end && j < input.length; j++) { sum += input[j]; n++; }   // 窗内取均值=简单低通，减混叠
+    let s = n ? sum / n : (input[start] || 0);
+    s = Math.max(-1, Math.min(1, s));
+    out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+  }
+  return out;
+}
+
+// ===================== 裸 PCM 16k 播放（Web Audio）=====================
+let audioCtx = null, playAt = 0;
+function initAudio() {
+  if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); playAt = audioCtx.currentTime; }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+function playPcm(buf) {
+  if (!buf || buf.byteLength < 2) return;
+  initAudio();
+  const i16 = new Int16Array(buf);
+  const f32 = new Float32Array(i16.length);
+  for (let i = 0; i < i16.length; i++) f32[i] = i16[i] / 32768;
+  const ab = audioCtx.createBuffer(1, f32.length, 16000);   // 16k 单声道，上下文自动重采样播放
+  ab.getChannelData(0).set(f32);
+  const src = audioCtx.createBufferSource(); src.buffer = ab; src.connect(audioCtx.destination);
+  const now = audioCtx.currentTime; if (playAt < now) playAt = now;
+  src.start(playAt); playAt += ab.duration;            // 逐帧排队，无缝播放
+}
+</script>
+</body>
+</html>
